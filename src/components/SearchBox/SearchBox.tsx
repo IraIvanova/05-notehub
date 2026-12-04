@@ -1,25 +1,24 @@
 import css from './SearchBox.module.css';
-import {useDebouncedCallback} from 'use-debounce';
+import type { ChangeEvent } from 'react';
 
 interface SearchBoxProps {
-    onChange: (value: string) => void
+  onChange: (value: string) => void;
 }
 
-export default function SearchBox({onChange}: SearchBoxProps) {
-    const handleSearch = useDebouncedCallback(
-        (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value.trim()),
-        300
-    );
+export default function SearchBox({ onChange }: SearchBoxProps) {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange(event.target.value);
+  };
 
-    return (
-        <input
-            className={css.input}
-            type="text"
-            name="searchQuery"
-            autoComplete="off"
-            onChange={handleSearch}
-            placeholder="Search..."
-            autoFocus
-        />
-    );
+  return (
+    <input
+      className={css.input}
+      type="text"
+      name="searchQuery"
+      autoComplete="off"
+      onChange={handleChange}
+      placeholder="Search..."
+      autoFocus
+    />
+  );
 }

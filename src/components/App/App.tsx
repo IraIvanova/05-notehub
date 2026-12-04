@@ -1,13 +1,16 @@
 import css from './App.module.css';
 import { createNote, deleteNote, fetchNotes } from '../../services/noteService.ts';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { NoteList } from '../NoteList/NoteList.tsx';
 import { useState } from 'react';
 import Modal from '../Modal/Modal.tsx';
 import NoteForm from '../NoteForm/NoteForm.tsx';
 import Pagination from '../Pagination/Pagination.tsx';
 import SearchBox from '../SearchBox/SearchBox.tsx';
-import type { CreateNoteRequest } from '../../types/notes.ts';
+import type { NewNote } from '../../types/note.ts';
+import NoteList from '../NoteList/NoteList.tsx';
+import { useDebouncedCallback } from 'use-debounce';
+import toast from 'react-hot-toast';
+
 // import toast from 'react-hot-toast';
 
 function App() {
@@ -17,20 +20,21 @@ function App() {
 
   const queryClient = useQueryClient();
 
-  const handleSearch = async (query: string) => {
+  const handleSearch = useDebouncedCallback((query: string) => {
     setSearchQuery(query.trim());
     setCurrentPage(1);
-  };
+  }, 300);
+
   const handleClick = async () => setIsModalOpen(!isModalOpen);
   const handleClose = () => setIsModalOpen(false);
 
   const fetchNotesRequest = {
     page: currentPage,
     search: searchQuery,
-    perPage: 12
-  }
+    perPage: 12,
+  };
 
-  const { data } = useQuery({
+  const { data, isPending, isError, error } = useQuery({
     queryKey: ['notes', currentPage, searchQuery],
     queryFn: () => fetchNotes(fetchNotesRequest),
     placeholderData: keepPreviousData,
@@ -38,12 +42,16 @@ function App() {
   const totalPages = data?.totalPages ?? 0;
 
   const mutation = useMutation({
-    mutationFn: async (newNote: CreateNoteRequest) => {
+    mutationFn: async (newNote: NewNote) => {
       await createNote(newNote);
     },
     onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['notes'] });
-    }
+      queryClient.invalidateQueries({ queryKey: ['notes'] });
+      setIsModalOpen(false);
+    },
+    onError: () => {
+  toast.error('Failed to create note');
+},
   });
 
   const deleteMutation = useMutation({
@@ -51,12 +59,15 @@ function App() {
       await deleteNote(id);
     },
     onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['notes'] });
-    }
+      queryClient.invalidateQueries({ queryKey: ['notes'] });
+    },
+    onError: () => {
+  toast.error('Failed to delete note');
+},
   });
 
-  const handleCreateNote = (newNote: CreateNoteRequest) => mutation.mutate(newNote);
-  const handleDeleteNote = (id: string) =>  deleteMutation.mutate(id);
+  const handleCreateNote = (newNote: NewNote) => mutation.mutate(newNote);
+  const handleDeleteNote = (id: string) => deleteMutation.mutate(id);
 
   return (
     <div className={css.app}>
@@ -66,8 +77,13 @@ function App() {
           <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={setCurrentPage} />}
         <button className={css.button} onClick={handleClick}>Create note +</button>
       </header>
-      {data && <NoteList notes={data.notes} onDelete={handleDeleteNote} />}
-      {isModalOpen && <Modal onClose={handleClose}><NoteForm onSubmit={handleCreateNote} onClose={handleClose} /></Modal>}
+
+      {isPending && <p>Loading notes...</p>}
+      {isError && <p>{error.message}</p>}
+      {data && data.notes.length > 0 && <NoteList notes={data.notes} onDelete={handleDeleteNote} />}
+      {isModalOpen &&
+        <Modal onClose={handleClose}><NoteForm onSubmit={handleCreateNote} onClose={handleClose}
+                                               isPending={mutation.isPending} /></Modal>}
     </div>
   );
 }

@@ -1,12 +1,12 @@
 import css from './NoteList.module.css';
-import type {Note} from "../../types/notes.ts";
+import type {Note} from "../../types/note.ts";
 
 interface NoteListProps {
     notes: Note[];
     onDelete: (id: string) => void;
 }
 
-export function NoteList({notes, onDelete}: NoteListProps) {
+export default function NoteList({notes, onDelete}: NoteListProps) {
     function handleDelete(id: string) {
         onDelete(id);
     }

@@ -1,5 +1,16 @@
-import type { CreateNoteRequest, FailedResponse, FetchNotesRequest, FetchNotesResponse, Note } from '../types/notes.ts';
+import type { NewNote, Note } from '../types/note.ts';
 import axios from "axios";
+
+export interface FetchNotesRequest {
+    page: number,
+    search: string,
+    perPage: number
+}
+
+export interface FetchNotesResponse {
+    notes: Note[],
+    totalPages: number
+}
 
 const API = axios.create({
   baseURL: 'https://notehub-public.goit.study/api/notes',
@@ -15,12 +26,12 @@ export const fetchNotes = async (data: FetchNotesRequest): Promise<FetchNotesRes
     return res.data
 }
 
-export const createNote = async (createNoteObj: CreateNoteRequest): Promise<Note | FailedResponse> => {
+export const createNote = async (createNoteObj: NewNote): Promise<Note> => {
   const res = await API.post('/', createNoteObj);
   return res.data;
 }
 
-export const deleteNote = async (id: string): Promise<Note | FailedResponse> => {
+export const deleteNote = async (id: string): Promise<Note> => {
   const res = await API.delete(`/${id}`);
   return res.data;
 }

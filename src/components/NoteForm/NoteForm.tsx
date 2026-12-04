@@ -2,10 +2,12 @@ import css from './NoteForm.module.css';
 import {ErrorMessage, Field, Form, Formik} from "formik";
 import {useId} from "react";
 import * as Yup from "yup";
+import { type NewNote, NOTE_TAGS} from '../../types/note.ts';
 
 interface NoteFormProps {
     onSubmit: (values: NoteFormValues) => void;
     onClose: () => void;
+    isPending: boolean
 }
 
 interface NoteFormValues {
@@ -20,8 +22,6 @@ const initialValues: NoteFormValues = {
     tag: "Todo"
 };
 
-const noteTags = ["Todo", "Work", "Personal", "Meeting", "Shopping"];
-
 const validationSchema = Yup.object({
     title: Yup.string()
         .trim()
@@ -31,10 +31,10 @@ const validationSchema = Yup.object({
     content: Yup.string().max(500, "Content must be at most 500 characters"),
     tag: Yup.string()
         .required("Tag is required")
-        .oneOf(noteTags, "Select a valid tag"),
+        .oneOf(NOTE_TAGS, "Select a valid tag"),
 });
 
-export default function NoteForm({onSubmit, onClose}: NoteFormProps) {
+export default function NoteForm({onSubmit, onClose, isPending}: NoteFormProps) {
     const fieldId = useId();
 
     const handleCancel = () => {
@@ -42,10 +42,9 @@ export default function NoteForm({onSubmit, onClose}: NoteFormProps) {
     }
 
     const handleSubmit = (
-        values: NoteFormValues
+        values: NewNote
     ) => {
         onSubmit(values);
-        onClose();
     }
 
     return (
@@ -54,7 +53,6 @@ export default function NoteForm({onSubmit, onClose}: NoteFormProps) {
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
         >
-            {/*{({resetForm}) => (*/}
                 <Form className={css.form}>
                     <div className={css.formGroup}>
                         <label htmlFor={`${fieldId}-title`}>Title</label>
@@ -72,7 +70,7 @@ export default function NoteForm({onSubmit, onClose}: NoteFormProps) {
                     <div className={css.formGroup}>
                         <label htmlFor={`${fieldId}-tag`}>Tag</label>
                         <Field as="select" name="tag" id={`${fieldId}-tag`} className={css.select}>
-                            {noteTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
+                            {NOTE_TAGS.map(tag => <option key={tag} value={tag}>{tag}</option>)}
                         </Field>
                         <ErrorMessage name="tag" component="span" className={css.error}/>
                     </div>
@@ -84,13 +82,12 @@ export default function NoteForm({onSubmit, onClose}: NoteFormProps) {
                         <button
                             type="submit"
                             className={css.submitButton}
-                            disabled={false}
+                            disabled={isPending}
                         >
                             Create note
                         </button>
                     </div>
                 </Form>
-            {/*)}*/}
         </Formik>
     );
 }
