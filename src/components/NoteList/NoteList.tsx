@@ -7,10 +7,6 @@ interface NoteListProps {
 }
 
 export default function NoteList({ notes, onDelete }: NoteListProps) {
-  function handleDelete(id: string) {
-    onDelete(id);
-  }
-
   return (
     <ul className={css.list}>
       {notes.map((note: Note) => (
@@ -19,7 +15,7 @@ export default function NoteList({ notes, onDelete }: NoteListProps) {
           <p className={css.content}>{note.content}</p>
           <div className={css.footer}>
             <span className={css.tag}>{note.tag}</span>
-            <button className={css.button} onClick={() => handleDelete(note.id)}>
+            <button className={css.button} onClick={() => onDelete(note.id)}>
               Delete
             </button>
           </div>

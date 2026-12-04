@@ -29,20 +29,8 @@ const validationSchema = Yup.object({
 export default function NoteForm({ onSubmit, onClose, isPending }: NoteFormProps) {
   const fieldId = useId();
 
-  const handleCancel = () => {
-    onClose();
-  };
-
-  const handleSubmit = (values: NewNote) => {
-    onSubmit(values);
-  };
-
   return (
-    <Formik
-      initialValues={initialValues}
-      validationSchema={validationSchema}
-      onSubmit={handleSubmit}
-    >
+    <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={onSubmit}>
       <Form className={css.form}>
         <div className={css.formGroup}>
           <label htmlFor={`${fieldId}-title`}>Title</label>
@@ -75,7 +63,7 @@ export default function NoteForm({ onSubmit, onClose, isPending }: NoteFormProps
         </div>
 
         <div className={css.actions}>
-          <button type="button" className={css.cancelButton} onClick={handleCancel}>
+          <button type="button" className={css.cancelButton} onClick={onClose}>
             Cancel
           </button>
           <button type="submit" className={css.submitButton} disabled={isPending}>

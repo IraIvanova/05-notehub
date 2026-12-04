@@ -40,9 +40,7 @@ function App() {
   const totalPages = data?.totalPages ?? 0;
 
   const mutation = useMutation({
-    mutationFn: async (newNote: NewNote) => {
-      await createNote(newNote);
-    },
+    mutationFn: createNote,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notes'] });
       setIsModalOpen(false);
@@ -53,9 +51,7 @@ function App() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await deleteNote(id);
-    },
+    mutationFn: deleteNote,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notes'] });
     },
