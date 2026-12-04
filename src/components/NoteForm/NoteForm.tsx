@@ -1,10 +1,10 @@
 import css from './NoteForm.module.css';
-import {ErrorMessage, Field, Form, Formik, type FormikHelpers} from "formik";
+import {ErrorMessage, Field, Form, Formik} from "formik";
 import {useId} from "react";
 import * as Yup from "yup";
 
 interface NoteFormProps {
-    onSubmit: () => void;
+    onSubmit: (values: NoteFormValues) => void;
     onClose: () => void;
 }
 
@@ -42,10 +42,10 @@ export default function NoteForm({onSubmit, onClose}: NoteFormProps) {
     }
 
     const handleSubmit = (
-        values: NoteFormValues,
-        actions: FormikHelpers<NoteFormValues>
+        values: NoteFormValues
     ) => {
         onSubmit(values);
+        onClose();
     }
 
     return (
@@ -85,7 +85,6 @@ export default function NoteForm({onSubmit, onClose}: NoteFormProps) {
                             type="submit"
                             className={css.submitButton}
                             disabled={false}
-                            onClick={handleSubmit}
                         >
                             Create note
                         </button>

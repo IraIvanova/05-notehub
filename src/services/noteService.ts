@@ -1,4 +1,4 @@
-import type {FetchNotesResponse} from "../types/notes.ts";
+import type { CreateNoteRequest, FailedResponse, FetchNotesResponse, Note } from '../types/notes.ts';
 import axios from "axios";
 
 const API = axios.create({
@@ -18,5 +18,9 @@ export const fetchNotes = async (page: number, searchQuery: string): Promise<Fet
     return res.data
 }
 
-export function createNote() {}
+export const createNote = async (createNoteObj: CreateNoteRequest): Promise<Note|FailedResponse> => {
+  const res = await API.post('/', createNoteObj);
+  return res.data;
+}
+
 export function deleteNote() {}

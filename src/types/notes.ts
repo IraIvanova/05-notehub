@@ -11,3 +11,14 @@ export interface FetchNotesResponse {
     notes: Note[],
     totalPages: number
 }
+
+export interface CreateNoteRequest {
+    title: string,
+    content: string,
+    tag: string
+}
+
+export interface FailedResponse {
+    message: string,
+    error?: string
+}
