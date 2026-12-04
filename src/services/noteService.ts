@@ -1,4 +1,4 @@
-import type { CreateNoteRequest, FailedResponse, FetchNotesResponse, Note } from '../types/notes.ts';
+import type { CreateNoteRequest, FailedResponse, FetchNotesRequest, FetchNotesResponse, Note } from '../types/notes.ts';
 import axios from "axios";
 
 const API = axios.create({
@@ -8,19 +8,19 @@ const API = axios.create({
   },
 });
 
-export const fetchNotes = async (page: number, searchQuery: string): Promise<FetchNotesResponse> => {
+export const fetchNotes = async (data: FetchNotesRequest): Promise<FetchNotesResponse> => {
     const res = await API.get('/', {
-        params: {
-        search: searchQuery,
-        page: page,
-      },
+        params: data,
     });
     return res.data
 }
 
-export const createNote = async (createNoteObj: CreateNoteRequest): Promise<Note|FailedResponse> => {
+export const createNote = async (createNoteObj: CreateNoteRequest): Promise<Note | FailedResponse> => {
   const res = await API.post('/', createNoteObj);
   return res.data;
 }
 
-export function deleteNote() {}
+export const deleteNote = async (id: string): Promise<Note | FailedResponse> => {
+  const res = await API.delete(`/${id}`);
+  return res.data;
+}

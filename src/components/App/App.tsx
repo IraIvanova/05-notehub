@@ -1,5 +1,5 @@
 import css from './App.module.css';
-import { createNote, fetchNotes } from '../../services/noteService.ts';
+import { createNote, deleteNote, fetchNotes } from '../../services/noteService.ts';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { NoteList } from '../NoteList/NoteList.tsx';
 import { useState } from 'react';
@@ -24,9 +24,15 @@ function App() {
   const handleClick = async () => setIsModalOpen(!isModalOpen);
   const handleClose = () => setIsModalOpen(false);
 
+  const fetchNotesRequest = {
+    page: currentPage,
+    search: searchQuery,
+    perPage: 12
+  }
+
   const { data } = useQuery({
     queryKey: ['notes', currentPage, searchQuery],
-    queryFn: () => fetchNotes(currentPage, searchQuery),
+    queryFn: () => fetchNotes(fetchNotesRequest),
     placeholderData: keepPreviousData,
   });
   const totalPages = data?.totalPages ?? 0;
@@ -37,18 +43,20 @@ function App() {
     },
     onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['notes'] });
-      console.log('Todo added successfully');
-    },
-    onError: (error) => {
-        console.log(error)
-      // toast.error(note.message);
-    },
+    }
   });
 
-  const handleCreateNote = (newNote: CreateNoteRequest) => {
-	  mutation.mutate(newNote);
-  };
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await deleteNote(id);
+    },
+    onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['notes'] });
+    }
+  });
 
+  const handleCreateNote = (newNote: CreateNoteRequest) => mutation.mutate(newNote);
+  const handleDeleteNote = (id: string) =>  deleteMutation.mutate(id);
 
   return (
     <div className={css.app}>
@@ -58,7 +66,7 @@ function App() {
           <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={setCurrentPage} />}
         <button className={css.button} onClick={handleClick}>Create note +</button>
       </header>
-      {data && <NoteList notes={data.notes} />}
+      {data && <NoteList notes={data.notes} onDelete={handleDeleteNote} />}
       {isModalOpen && <Modal onClose={handleClose}><NoteForm onSubmit={handleCreateNote} onClose={handleClose} /></Modal>}
     </div>
   );

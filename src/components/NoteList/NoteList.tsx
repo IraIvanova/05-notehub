@@ -3,10 +3,14 @@ import type {Note} from "../../types/notes.ts";
 
 interface NoteListProps {
     notes: Note[];
-    // onSelect: (movie: Movie) => void;
+    onDelete: (id: string) => void;
 }
 
-export function NoteList({notes}: NoteListProps) {
+export function NoteList({notes, onDelete}: NoteListProps) {
+    function handleDelete(id: string) {
+        onDelete(id);
+    }
+
     return (
         <ul className={css.list}>
             {notes.map((note: Note) => (
@@ -15,7 +19,7 @@ export function NoteList({notes}: NoteListProps) {
                     <p className={css.content}>{note.content}</p>
                     <div className={css.footer}>
                         <span className={css.tag}>{note.tag}</span>
-                        <button className={css.button}>Delete</button>
+                        <button className={css.button} onClick={() => handleDelete(note.id)}>Delete</button>
                     </div>
                 </li>
             ))}

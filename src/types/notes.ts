@@ -7,6 +7,12 @@ export interface Note {
     tag: string
 }
 
+export interface FetchNotesRequest {
+    page: number,
+    search: string,
+    perPage: number
+}
+
 export interface FetchNotesResponse {
     notes: Note[],
     totalPages: number
