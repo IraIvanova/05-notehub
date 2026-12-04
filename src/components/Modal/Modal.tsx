@@ -1,15 +1,15 @@
-import css from "./Modal.module.css";
-import {createPortal} from "react-dom";
-import {useEffect} from "react";
+import css from './Modal.module.css';
+import { createPortal } from 'react-dom';
+import { useEffect } from 'react';
 import * as React from 'react';
 
 interface ModalProps {
-    children: React.ReactNode,
-    onClose: () => void
+  children: React.ReactNode;
+  onClose: () => void;
 }
 
-export default function Modal({onClose, children}: ModalProps) {
-     const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+export default function Modal({ onClose, children }: ModalProps) {
+  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
       onClose();
     }
@@ -31,17 +31,10 @@ export default function Modal({onClose, children}: ModalProps) {
     };
   }, [onClose]);
 
-    return createPortal(
-        <div
-            className={css.backdrop}
-            role="dialog"
-            aria-modal="true"
-            onClick={handleBackdropClick}
-        >
-            <div className={css.modal}>
-                {children}
-            </div>
-        </div>,
-        document.body
-    );
+  return createPortal(
+    <div className={css.backdrop} role="dialog" aria-modal="true" onClick={handleBackdropClick}>
+      <div className={css.modal}>{children}</div>
+    </div>,
+    document.body,
+  );
 }

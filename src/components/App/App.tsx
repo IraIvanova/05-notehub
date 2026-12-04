@@ -9,9 +9,7 @@ import SearchBox from '../SearchBox/SearchBox.tsx';
 import type { NewNote } from '../../types/note.ts';
 import NoteList from '../NoteList/NoteList.tsx';
 import { useDebouncedCallback } from 'use-debounce';
-import toast from 'react-hot-toast';
-
-// import toast from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 
 function App() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -50,8 +48,8 @@ function App() {
       setIsModalOpen(false);
     },
     onError: () => {
-  toast.error('Failed to create note');
-},
+      toast.error('Failed to create note');
+    },
   });
 
   const deleteMutation = useMutation({
@@ -62,8 +60,8 @@ function App() {
       queryClient.invalidateQueries({ queryKey: ['notes'] });
     },
     onError: () => {
-  toast.error('Failed to delete note');
-},
+      toast.error('Failed to delete note');
+    },
   });
 
   const handleCreateNote = (newNote: NewNote) => mutation.mutate(newNote);
@@ -73,17 +71,31 @@ function App() {
     <div className={css.app}>
       <header className={css.toolbar}>
         <SearchBox onChange={handleSearch} />
-        {totalPages > 1 &&
-          <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={setCurrentPage} />}
-        <button className={css.button} onClick={handleClick}>Create note +</button>
+        {totalPages > 1 && (
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
+        )}
+        <button className={css.button} onClick={handleClick}>
+          Create note +
+        </button>
       </header>
-
+      <Toaster position="top-right" />
       {isPending && <p>Loading notes...</p>}
       {isError && <p>{error.message}</p>}
       {data && data.notes.length > 0 && <NoteList notes={data.notes} onDelete={handleDeleteNote} />}
-      {isModalOpen &&
-        <Modal onClose={handleClose}><NoteForm onSubmit={handleCreateNote} onClose={handleClose}
-                                               isPending={mutation.isPending} /></Modal>}
+      {data && data.notes.length === 0 && <p>No notes found.</p>}
+      {isModalOpen && (
+        <Modal onClose={handleClose}>
+          <NoteForm
+            onSubmit={handleCreateNote}
+            onClose={handleClose}
+            isPending={mutation.isPending}
+          />
+        </Modal>
+      )}
     </div>
   );
 }
